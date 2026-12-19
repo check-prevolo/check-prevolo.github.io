@@ -1,0 +1,499 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Check prevolo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: strumento da usare prima di ogni volo, letto da uno studente PPL
+   IDEA il modulo "Flight Preparation" della scuola, già compilato con la penna blu
+   PICTURE il CG Moment Envelope del C152 con i punti decollo / atterraggio / alternato
+   COLOUR carta bianca, inchiostro nero, blu penna per i valori da ricopiare, verde e rosso solo per i limiti
+   TYPE Barlow Semi Condensed (cartellonistica aeronautica) + Barlow
+   LAYOUT laptop: input a sinistra, envelope e modulo a destra; telefono: input, envelope, modulo */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e131a);--paper:light-dark(#f3f5f8,#161e28);--ink:light-dark(#111720,#e9eef4);--mute:light-dark(#566170,#9aa7b6);--line:light-dark(#d3d9e1,#2a3644);--pen:light-dark(#1c3fc4,#93b2ff);--penbg:light-dark(#eaf0ff,#1a2747);--ok:light-dark(#12733f,#62d69c);--okbg:light-dark(#e5f5ec,#123222);--bad:light-dark(#c3221f,#ff8080);--badbg:light-dark(#fde9e8,#3a1717);--warn:light-dark(#8a5a00,#f0c35a);--top:light-dark(#0c2348,#0a1830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--top);color:#fff;padding-block:22px 20px;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px)}
+.topin{max-width:1320px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:#b9c7dd;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 12px;border-radius:6px;font:600 15px "Barlow Semi Condensed";background:#ffffff1c;white-space:nowrap}
+.chip.ok{background:#1f8a52}.chip.bad{background:#d23a35}
+main{max-width:1320px;margin:auto;display:grid;gap:24px;padding-block:24px 48px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,370px) minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);margin-bottom:14px}
+.panel h2,.sec h2{font:700 19px/1.2 "Barlow Semi Condensed";margin:0 0 10px;letter-spacing:-.01em}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+label{display:block;font-size:14px;color:var(--mute)}
+input,select,textarea{display:block;width:100%;margin-top:3px;font:16px Barlow,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 9px}
+textarea{font-size:14px;min-height:58px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pen);outline-offset:1px}
+.full{grid-column:1/-1}
+details{margin-top:10px}summary{cursor:pointer;color:var(--pen);font-weight:600;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+a{color:var(--pen)}
+.parsed{font-size:13px;color:var(--mute);margin-top:4px;grid-column:1/-1}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk input{width:auto;margin:0}
+.fig{position:relative;height:360px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.verdict{font:700 clamp(22px,2.6vw,30px)/1.15 "Barlow Semi Condensed";margin:0 0 12px;letter-spacing:-.01em}
+.sheets{display:grid;gap:16px;margin-top:18px}
+@media(min-width:720px){.sheets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec{border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.sec h2{background:var(--paper);border-bottom:1.5px solid var(--ink);padding:7px 12px;margin:0;display:flex;justify-content:space-between;gap:8px}
+.sec h2 span{color:var(--pen)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:6px 12px;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row b{font:600 20px "Barlow Semi Condensed";color:var(--pen);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.row small{display:block;color:var(--mute);font-size:13px}
+.row.tot{background:var(--penbg)}
+.row.bad b{color:var(--bad)}.row.ok i,.row.bad i{font-style:normal;font-size:13px;margin-left:8px;padding:1px 6px;border-radius:4px}
+.row.ok i{background:var(--okbg);color:var(--ok)}.row.bad i{background:var(--badbg);color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font:600 14px "Barlow Semi Condensed";color:var(--mute)}
+td.p{color:var(--pen);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:18px;max-width:70ch}
+.warns{margin:0 0 12px;padding:0;list-style:none}.warns li{background:var(--badbg);color:var(--bad);padding:8px 12px;border-radius:6px;margin-bottom:6px;font-weight:600}
+.wide{grid-column:1/-1}
+.fg{display:grid;grid-template-columns:1fr 1fr}
+.fc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.fc:nth-child(odd){border-right:1px solid var(--line)}
+.fc.empty{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--paper) 6px 8px)}
+.fl{font-size:14px}.fl small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.fv{font:700 19px "Barlow Semi Condensed";color:var(--pen);background:var(--hl);padding:1px 8px;border-radius:4px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.fv i{font-style:normal;font-size:12px;margin-left:6px;padding:0 5px;border-radius:3px}.fv.ok i{background:var(--okbg);color:var(--ok)}.fv.bad i{background:var(--badbg);color:var(--bad)}.fv.bad{color:var(--bad)}
+.fv .off{opacity:.55;font-weight:500}.fv .sep{font-style:normal;margin:0 6px;opacity:.5}
+.aiuto{font-size:13px;color:var(--mute);padding:8px 12px;border-top:1px dashed var(--line)}.aiuto b{color:var(--ink)}.okt{color:var(--ok)!important}.badt{color:var(--bad)!important}
+@media(max-width:600px){.fg{grid-template-columns:1fr}.fc:nth-child(odd){border-right:0}.fc.empty{display:none}}
+:root{--hl:light-dark(#fff1a8,#4a4210)}
+.sec.copy .row b{background:var(--hl);padding:1px 8px;border-radius:4px;font-weight:700}
+.hlx{background:var(--hl);color:var(--pen);padding:1px 8px;border-radius:4px;font:700 16px "Barlow Semi Condensed"}
+.legend{font-size:14px;color:var(--mute);margin:16px 0 -6px}
+em.onform{font:600 12px Barlow,sans-serif;font-style:normal;color:var(--ink);background:var(--hl);padding:2px 7px;border-radius:4px;margin-left:auto;margin-right:8px;align-self:center;white-space:nowrap}
+em.onform.aux{background:var(--paper);color:var(--mute);border:1px solid var(--line)}
+.sec.copyt td.p{font-weight:700}.sec.copyt td.p{background:linear-gradient(var(--hl),var(--hl)) center/calc(100% - 8px) 70% no-repeat}
+.wxbtn{width:100%;padding:12px;font:600 17px "Barlow Semi Condensed",sans-serif;color:#fff;background:var(--pen);border:0;border-radius:8px;cursor:pointer}.wxbtn:disabled{opacity:.45;cursor:default}
+.resetbtn{width:100%;margin-bottom:14px;padding:12px;font:600 17px "Barlow Semi Condensed",sans-serif;color:#fff;background:var(--bad);border:0;border-radius:8px;cursor:pointer}
+.bdg{display:inline-block;font:600 13px Barlow,sans-serif;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.bdg.o{background:var(--okbg);color:var(--ok)}.bdg.n{background:var(--badbg);color:var(--bad)}.bdg.m{background:var(--paper);color:var(--warn);border:1px solid var(--warn)}
+td.st{text-align:left}
+button.bdg{cursor:pointer;font:600 13px Barlow,sans-serif}
+.flash{outline:3px solid var(--warn)!important;outline-offset:2px}
+.lists{display:grid;gap:16px;margin-top:18px}
+@media(min-width:720px){.lists{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cl h3{font:600 15px "Barlow Semi Condensed";color:var(--mute);margin:0;padding:8px 12px 2px;text-transform:uppercase;letter-spacing:.04em}
+.cl label.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 12px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer}
+.cl label.it input{width:18px;height:18px;margin:0;align-self:center}
+.cl label.it em{font-style:normal;color:var(--pen);font-weight:600;font-size:14px;text-align:right}
+.cl label.it:has(input:checked){color:var(--mute)}.cl label.it:has(input:checked) span{text-decoration:line-through}
+.cl .foot{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;font-size:14px;color:var(--mute)}
+.cl button{font:600 14px Barlow,sans-serif;color:var(--pen);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.fig{height:300px}}
+</style>
+
+<header class="band top"><div class="topin">
+  <div><h1>Preparazione volo</h1><div class="sub" id="subt">Cessna 152 I-SVFC</div></div>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="band">
+<section id="inputs">
+  <button type="button" id="reset" class="resetbtn">Nuovo volo: svuota i dati da reinserire</button>
+  <div class="panel"><h2>Volo e carico</h2><div class="f">
+    <label>Aereo<select id="reg"><option value="I-SVFL">C152 I-SVFL</option><option value="I-SVFC">C152 I-SVFC</option></select></label>
+    <label>Data<input id="date" type="date"></label>
+    <label>Pilota (kg)<input id="pil" type="number" step="0.5" value="" placeholder="il tuo peso"></label>
+    <label>Istruttore / pax (kg)<input id="ins" type="number" step="0.5" value="" placeholder="chiedilo sul posto"></label>
+    <label>Bagaglio area 1 (kg)<input id="b1" type="number" step="0.5" value="5"></label>
+    <label>Bagaglio area 2 (kg)<input id="b2" type="number" step="0.5" value="0"></label>
+  </div></div>
+
+  <div class="panel"><h2>Carburante (USG)</h2><div class="f">
+    <label>Consumo (USG/h)<input id="ff" type="number" step="0.1" value="6"></label>
+    <label>Taxi<input id="taxi" type="number" step="0.5" value="1"></label>
+    <label>Tempo volo (min)<input id="trip" type="number" value="40"></label>
+    <label>Contingency (%)<input id="cont" type="number" value="5"></label>
+    <label class="chk full"><input id="nocont" type="checkbox" checked> Doppio comando sotto 100 NM: senza contingency (SOP 1.24)</label>
+    <label>Extra (USG, lo scegli tu)<input id="xtra" type="number" step="0.5" value="0"></label>
+    <label>Verso alternato (min)<input id="altm" type="number" value="20"></label>
+    <label>Riserva finale (min)<input id="res" type="number" value="45"></label>
+  </div></div>
+
+  <div class="panel"><p class="parsed" id="wxinfo" style="margin:0">Meteo: apri i link "METAR e TAF" in ogni aeroporto qui sotto e incolla il testo nei campi.</p></div>
+  <div id="legs"></div>
+  <div class="panel"><h2>En route</h2><div class="f">
+    <label class="full">Meteo en route<textarea id="er_wx" placeholder="GAMET, SIGMET, note"></textarea></label>
+    <label class="full">NOTAM en route<textarea id="er_notam" placeholder="Incolla i NOTAM o le tue note"></textarea></label>
+  </div></div>
+
+  <div class="panel"><h2>Prestazioni</h2><div class="f">
+    <label class="full">Lettura tabelle<select id="mode"><option value="i" selected>Interpolata (cambia a ogni grado e ogni piede, come l'esempio della SOP)</option><option value="c">Conservativa: arrotonda PA e temperatura in su</option></select></label>
+    <p class="parsed">Il vento in coda si applica da solo (+10% ogni 2 kt, nota 3 del POH). Qui solo eventuali margini extra della scuola.</p>
+    <label>Extra decollo %<input id="mTO" type="number" value="0"></label>
+    <label>Extra atterr. partenza %<input id="mLD" type="number" value="0"></label>
+    <label>Extra atterr. destinazione %<input id="mLDd" type="number" value="0"></label>
+    <label>Extra atterr. alternato %<input id="mLDa" type="number" value="0"></label>
+    <label class="chk full"><input id="hwc" type="checkbox"> Applica riduzione per vento in faccia</label>
+  </div>
+  <details id="acdet"><summary id="acsum">Dati aereo (ultima pesata)</summary><div class="f" style="margin-top:10px">
+    <p class="parsed">Peso a vuoto e momento cambiano da aereo ad aereo: copiali dall'ultima pesata nel manuale a bordo (SOP 01, 4.1.2). Restano salvati per ogni marca.</p>
+    <label>BEW (lb)<input id="bew" type="number" step="0.01" placeholder="dalla pesata"></label>
+    <label>Momento BEW (lb·in)<input id="bewm" type="number" step="0.01" placeholder="es. 37226,5"></label>
+    <label>Braccio sedili (in)<input id="aS" type="number" step="0.1" value="39"></label>
+    <label>Braccio carburante (in)<input id="aF" type="number" step="0.1" value="42"></label>
+    <label>Braccio bag. area 1 (in)<input id="aB1" type="number" step="0.1" value="64"></label>
+    <label>Braccio bag. area 2 (in)<input id="aB2" type="number" step="0.1" value="84"></label>
+  </div></details></div>
+</section>
+
+<section>
+  <ul class="warns" id="warns"></ul>
+  <p class="verdict" id="verdict"></p>
+  <p class="legend" style="margin:0 0 6px">CG Limits (peso e CG in pollici)</p><div class="fig" id="fig"><svg id="env" role="img" aria-label="Center of gravity limits"></svg></div>
+  <p class="legend" style="margin:14px 0 6px">CG Moment Envelope (peso e momento/1000)</p><div class="fig" id="fig2"><svg id="env2" role="img" aria-label="Center of gravity moment envelope"></svg></div>
+  <p class="legend"><b class="hlx">1234</b> = valore da ricopiare sul foglio della scuola</p>
+  <div class="sheets" id="sheets"></div>
+  <div class="lists" id="lists"></div>
+  <p class="note">Strumento di supporto ai tuoi calcoli: i dati di piste vengono dalle carte AIP di Perugia e Foligno (dicembre 2026), peso a vuoto e momento dalla pesata dell'aereo che usi; vanno verificati su POH e AIP. Le liste "Prima del volo" e "Walk around" vengono dalla SOP 01 Ed. 5 e dalla checklist I-SVFL Rev. 1 (lug 2025): in caso di differenze vale la checklist a bordo. Meteo e NOTAM si leggono sulle fonti ufficiali dai link in ogni aeroporto. Pesi in libbre come nel POH; metri arrotondati per eccesso.</p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LB=2.20462,FT=0.3048;
+const fmt=(n,d=2)=>isFinite(n)?n.toFixed(d).replace('.',','):'—';
+const AP={
+ LIRZ:{elev:697,rw:['01','19'],tora:[2013,2199],toda:[2073,2259],asda:[2013,2299],lda:[2199,2199]},
+ LIAF:{elev:727,rw:['17','35'],tora:['',''],toda:['',''],asda:['',''],lda:[1400,1400]}};
+const TO_GR=[[640,695,755,810,875],[705,765,825,890,960],[775,840,910,980,1055],[855,925,1000,1080,1165],[940,1020,1100,1190,1285],[1040,1125,1215,1315,1420],[1145,1245,1345,1455,1570],[1270,1375,1490,1615,1745],[1405,1525,1655,1795,1940]];
+const TO_50=[[1190,1290,1390,1495,1605],[1310,1420,1530,1645,1770],[1445,1565,1690,1820,1960],[1600,1730,1870,2020,2185],[1775,1920,2080,2250,2440],[1970,2140,2320,2525,2750],[2200,2395,2610,2855,3125],[2470,2705,2960,3255,3590],[2800,3080,3395,3765,4195]];
+const LD_GR=[[450,465,485,500,515],[465,485,500,520,535],[485,500,520,535,555],[500,520,540,560,575],[520,540,560,580,600],[540,560,580,600,620],[560,580,605,625,645],[585,605,625,650,670],[605,630,650,675,695]];
+const LD_50=[[1160,1185,1215,1240,1265],[1185,1215,1240,1270,1295],[1215,1240,1270,1300,1330],[1240,1275,1305,1335,1360],[1275,1305,1335,1370,1400],[1305,1335,1370,1400,1435],[1340,1370,1410,1440,1475],[1375,1410,1440,1480,1515],[1410,1450,1480,1520,1555]];
+const LEGS=[['dep','Partenza','LIRZ'],['dst','Destinazione','LIRZ'],['alt','Alternato','LIAF']];
+
+$('legs').innerHTML=LEGS.map(([k,t,icao])=>`<div class="panel"><h2>${t}</h2><div class="f">
+ <label>ICAO<input id="${k}_icao" value="${icao}" maxlength="4" style="text-transform:uppercase"></label>
+ <label>Pista in uso<select id="${k}_rwy"></select></label>
+ <label class="full">Incolla METAR<textarea id="${k}_metar" placeholder="METAR LIRZ 081450Z 36005KT CAVOK 10/02 Q1030"></textarea></label>
+ <label>Temperatura (°C)<input id="${k}_t" type="number" value=""></label>
+ <label>QNH (hPa)<input id="${k}_q" type="number" value=""></label>
+ <label>Vento da (°)<input id="${k}_wd" type="number" value="0"></label>
+ <label>Intensità (kt)<input id="${k}_ws" type="number" value="0"></label>
+ <div class="parsed" id="${k}_info"></div>
+ <label class="full">TAF<textarea id="${k}_taf" placeholder="Incolla il TAF"></textarea></label>
+ <label class="full">NOTAM<textarea id="${k}_notam" placeholder="Incolla i NOTAM o le tue note"></textarea></label></div>
+ <div class="links" id="${k}_links"></div>
+ <details><summary>Dati pista</summary><div class="f" style="margin-top:10px">
+  <label class="full">Elevazione (ft)<input id="${k}_elev" type="number"></label>
+  ${['rw','tora','toda','asda','lda'].map(f=>[0,1].map(i=>`<label>${f==='rw'?'Pista':f.toUpperCase()+' (m)'} ${i?'B':'A'}<input id="${k}_${f}${i}" ${f==='rw'?'':'type="number"'}></label>`).join('')).join('')}
+ </div></details></div>`).join('');
+
+let custom={};try{custom=JSON.parse(localStorage.getItem('c152ap')||'{}')}catch(e){}
+function apData(icao){return custom[icao]||AP[icao]||null}
+function fillAirport(k){
+ const icao=$(k+'_icao').value.trim().toUpperCase(),a=apData(icao);
+ ['elev'].forEach(f=>$(k+'_'+f).value=a?a.elev:'');
+ ['rw','tora','toda','asda','lda'].forEach(f=>[0,1].forEach(i=>$(`${k}_${f}${i}`).value=a?a[f][i]:''));
+ fillRwy(k);
+}
+function fillRwy(k,keep){
+ const s=$(k+'_rwy'),old=keep?s.value:'';
+ const rws=[0,1].map(i=>$(`${k}_rw${i}`).value.trim()).filter(Boolean);
+ s.innerHTML=rws.map((r,i)=>`<option value="${i}">${esc(r)}</option>`).join('');
+ if(old&&old<rws.length)s.value=old;
+}
+function saveAirport(k){
+ const icao=$(k+'_icao').value.trim().toUpperCase();if(!icao)return;
+ const g=f=>[0,1].map(i=>{const v=$(`${k}_${f}${i}`).value;return f==='rw'?v:(v===''?'':+v)});
+ custom[icao]={elev:+$(k+'_elev').value,rw:g('rw'),tora:g('tora'),toda:g('toda'),asda:g('asda'),lda:g('lda')};
+ try{localStorage.setItem('c152ap',JSON.stringify(custom))}catch(e){}
+}
+function parseMetar(k){
+ const m=' '+$(k+'_metar').value.toUpperCase()+' ';if(m.trim().length<4)return;
+ let t=m.match(/\s(M?\d{2})\/(M?\d{2})?\s/);if(t)$(k+'_t').value=parseInt(t[1].replace('M','-'),10);
+ let q=m.match(/\sQ(\d{4})\s/);if(q)$(k+'_q').value=+q[1];
+ else{let a=m.match(/\sA(\d{4})\s/);if(a)$(k+'_q').value=Math.round(+a[1]/100*33.8639)}
+ let w=m.match(/\s(\d{3}|VRB)(\d{2,3})(?:G\d{2,3})?KT\s/);
+ if(w){$(k+'_wd').value=w[1]==='VRB'?0:+w[1];$(k+'_ws').value=w[1]==='VRB'?0:+w[2];
+  const hd=[0,1].map(i=>{const r=parseInt($(`${k}_rw${i}`).value,10);return isNaN(r)?-99:+w[2]*Math.cos((+w[1]-r*10)*Math.PI/180)});
+  if(w[1]!=='VRB')$(k+'_rwy').value=hd[1]>hd[0]?'1':'0';}
+}
+
+function look(tab,pa,t,cons){
+ const notes=[];
+ if(t<0){notes.push('temperatura sotto 0 °C: uso la colonna 0 °C');t=0}
+ if(pa<0)pa=0;
+ if(pa>8000||t>40)return{v:NaN,notes:['fuori dalla tabella del POH']};
+ if(cons){const r=Math.ceil(pa/1000),c=Math.ceil(t/10);return{v:tab[r][c],pa:r*1000,t:c*10,notes}}
+ const r0=Math.min(Math.floor(pa/1000),7),c0=Math.min(Math.floor(t/10),3),fr=pa/1000-r0,fc=t/10-c0;
+ const a=tab[r0][c0]+(tab[r0][c0+1]-tab[r0][c0])*fc,b=tab[r0+1][c0]+(tab[r0+1][c0+1]-tab[r0+1][c0])*fc;
+ return{v:a+(b-a)*fr,pa:Math.round(pa),t,notes};
+}
+function perf(kind,L,factor,hwc){
+ const g=look(kind==='to'?TO_GR:LD_GR,L.pa,L.t,cons),d=look(kind==='to'?TO_50:LD_50,L.pa,L.t,cons);
+ let w=1,wn='';
+ if(L.hw<-0.5){w=1+0.10*(-L.hw)/2;wn=` +${Math.round((w-1)*100)}% coda`;if(-L.hw>10)g.notes.push('vento in coda oltre 10 kt: non coperto dal POH')}
+ else if(hwc&&L.hw>0.5){w=1-0.10*L.hw/9;wn=` −${Math.round((1-w)*100)}% vento`}
+ const f=w*(1+factor/100),gr=g.v*f,tot=d.v*f;
+ return{gBase:g.v,dBase:d.v,gr,tot,grM:Math.ceil(gr*FT),totM:Math.ceil(tot*FT),pa:g.pa,t:g.t,wn,notes:g.notes};
+}
+let cons=true;
+const v=id=>{const x=parseFloat($(id).value);return isNaN(x)?0:x};
+function leg(k){
+ const i=+($(k+'_rwy').value||0),num=n=>{const x=parseFloat($(`${k}_${n}${i}`).value);return isNaN(x)?null:x};
+ const rw=$(`${k}_rw${i}`).value.trim(),elev=v(k+'_elev'),q=v(k+'_q')||1013,t=v(k+'_t');
+ const hdg=parseInt(rw,10)*10,wd=v(k+'_wd'),ws=v(k+'_ws');
+ const hw=isNaN(hdg)?0:ws*Math.cos((wd-hdg)*Math.PI/180),xw=isNaN(hdg)?0:Math.abs(ws*Math.sin((wd-hdg)*Math.PI/180));
+ return{icao:$(k+'_icao').value.trim().toUpperCase(),rw,rws:[0,1].map(j=>$(`${k}_rw${j}`).value.trim()).filter(Boolean).join(' | '),
+  pa:Math.round(elev+(1013-q)*30),t,q,hw,xw,tora:num('tora'),toda:num('toda'),asda:num('asda'),lda:num('lda')};
+}
+const fwd=W=>W<=1350?31:31+(W-1350)*1.65/320;
+
+function compute(){
+ cons=$('mode').value==='c';
+ const ff=v('ff')||6,lbg=6;
+ const r05=x=>Math.ceil(x*2-1e-9)/2;
+ const taxi=v('taxi'),trip=r05(v('trip')/60*ff),contF=$('nocont').checked?0:r05(v('trip')/60*ff*v('cont')/100),alt=r05(v('altm')/60*ff),res=r05(v('res')/60*ff);
+ const req=taxi+trip+contF+alt+res,extra=v('xtra'),ramp=req+extra,tof=ramp-taxi,endu=tof/ff;
+ const aS=v('aS'),aF=v('aF'),aB1=v('aB1'),aB2=v('aB2');
+ const crew=(v('pil')+v('ins'))*LB,b1=v('b1')*LB,b2=v('b2')*LB,fuelW=ramp*lbg;
+ const bewK=(()=>{const x=v('bewm');return x>1000?x/1000:x})();
+ const items=[['Basic Empty Weight',v('bew'),bewK],['Carburante ('+fmt(ramp,1)+' USG)',fuelW,fuelW*aF/1000],['Pilota + istruttore',crew,crew*aS/1000],['Bagaglio area 1',b1,b1*aB1/1000],['Bagaglio area 2',b2,b2*aB2/1000]];
+ const rampW=items.reduce((s,x)=>s+x[1],0),rampM=items.reduce((s,x)=>s+x[2],0);
+ const tW=taxi*lbg,tM=tW*aF/1000,toW=rampW-tW,toM=rampM-tM;
+ const ldW=toW-trip*lbg,ldM=toM-trip*lbg*aF/1000,alW=ldW-alt*lbg,alM=ldM-alt*lbg*aF/1000;
+ const P=[['Decollo',toW,toM*1000/toW],['Atterraggio',ldW,ldM*1000/ldW],['Alternato',alW,alM*1000/alW]];
+ const zfw=v('bew')+crew+b1+b2,zfwM=bewK+crew*aS/1000+b1*aB1/1000+b2*aB2/1000;
+ window._zf=['ZF',zfw,zfwM*1000/zfw];
+ const warns=[];
+ /* meteo valido solo se c'è un METAR (alternato: TAF o METAR) con il giorno di oggi + temperatura e QNH */
+ window.metStato=k=>{const txt=(k==='alt'?($(k+'_taf').value.trim()||$(k+'_metar').value.trim()):$(k+'_metar').value.trim());
+  if(!txt)return k==='alt'?'incolla il TAF di oggi (campo TAF) e scrivi temperatura e QNH':'incolla il METAR di oggi';
+  const m=txt.toUpperCase().match(/\b(\d{2})\d{4}Z\b/);const oggi=new Date().getUTCDate();
+  if(!m)return 'nel testo incollato non trovo data e ora (es. 131320Z)';
+  if(+m[1]!==oggi)return `il ${k==='alt'?'TAF':'METAR'} incollato è del giorno ${m[1]}, non di oggi`;
+  if($(k+'_t').value===''||$(k+'_q').value==='')return 'mancano temperatura o QNH';return ''};
+ if(!(parseFloat($('bew').value)>0)||!(parseFloat($('bewm').value)>0))warns.push(`Peso a vuoto e momento di ${$('reg').value} da inserire (ultima pesata nel manuale a bordo): fino ad allora il centraggio non è valido`);
+ if(!(parseFloat($('ins').value)>0))warns.push('Peso dell\'istruttore da inserire');
+ if($('trip').value==='')warns.push('Tempo di volo da inserire');
+ if($('xtra').value==='')warns.push('Extra da decidere (0 se nessuno)');
+ LEGS.forEach(([k,t])=>{const s=metStato(k);if(s)warns.push(`Meteo ${t.toLowerCase()}: ${s}`)});
+ const inEnv=(W,cg)=>W<=1670.001&&cg>=fwd(W)-1e-6&&cg<=36.5;
+ P.forEach(([n,W,cg])=>{if(!inEnv(W,cg))warns.push(`${n}: ${fmt(W)} lb con CG ${fmt(cg)} in è fuori dai limiti`)});
+ if(rampW>1675)warns.push(`Peso al rullaggio ${fmt(rampW)} lb oltre il massimo di 1675 lb`);
+ if(b1+b2>120||b2>40)warns.push('Bagaglio oltre i limiti: area 2 max 40 lb, totale max 120 lb');
+ if(extra<0)warns.push(`Carburante insufficiente: mancano ${fmt(-extra,1)} USG al minimo richiesto`);
+ const fuelMax=(1675-zfw)/lbg,extraMax=fuelMax-req;
+ if(fuelMax<req)warns.push(`Il minimo legale (${fmt(req,1)} USG) non entra nel peso: con questo equipaggio al massimo ${fmt(Math.max(0,fuelMax),1)} USG a 1675 lb`);
+ if(ramp>24.5)warns.push('Carburante oltre la capacità utilizzabile dei serbatoi standard (24,5 USG)');
+ const D=leg('dep'),T=leg('dst'),A=leg('alt');
+ const pTO=perf('to',D,v('mTO'),$('hwc').checked),pLD=perf('ldg',D,v('mLD'),$('hwc').checked),pT=perf('ldg',T,v('mLDd'),$('hwc').checked),pA=perf('ldg',A,v('mLDa'),$('hwc').checked);
+ const chk=(need,av,lab)=>{if(av==null)return'';const ok=need<=av;if(!ok)warns.push(`${lab}: servono ${need} m, disponibili ${av} m`);return ok};
+ const asr=pTO.grM+pLD.grM,asd=pTO.totM+pLD.totM;
+ const c={tora:chk(pTO.grM,D.tora,'Corsa di decollo vs TORA'),toda:chk(pTO.totM,D.toda,'Decollo 50 ft vs TODA'),ldaD:chk(pLD.totM,D.lda,'Atterraggio in partenza vs LDA'),asda:chk(asd,D.asda,'ASD vs ASDA'),ldaT:chk(pT.totM,T.lda,'Atterraggio a destinazione vs LDA'),ldaA:chk(pA.totM,A.lda,'Atterraggio all\'alternato vs LDA')};
+ [pTO,pT,pA].forEach((p,i)=>p.notes.forEach(n=>warns.push(['Partenza','Destinazione','Alternato'][i]+': '+n)));
+
+ $('warns').innerHTML=warns.map(w=>`<li>${esc(w)}</li>`).join('');
+ const mbOk=P.every(([,W,cg])=>inEnv(W,cg))&&rampW<=1675;
+ $('verdict').textContent=warns.length?`${warns.length} ${warns.length>1?'punti da risolvere':'punto da risolvere'} prima di volare`:`Tutto nei limiti: CG al decollo ${fmt(P[0][2])} in a ${fmt(toW)} lb`;
+ const dt=$('date').value?new Date($('date').value+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+ $('subt').textContent=`Cessna 152 ${$('reg').value}, ${dt}, ${D.icao} → ${T.icao}, alternato ${A.icao}`;
+ const fuelOk=extra>=0&&ramp<=24.5,rwOk=Object.values(c).every(x=>x!==false);
+ const _mMB=!(parseFloat($('ins').value)>0)||!(parseFloat($('pil').value)>0)||!(parseFloat($('bew').value)>0)||!(parseFloat($('bewm').value)>0),_mF=$('trip').value===''||$('xtra').value==='',_mP=LEGS.some(([k])=>!!metStato(k));
+ $('chips').innerHTML=[['Mass & balance',mbOk,_mMB||_mF],['Carburante',fuelOk,_mF],['Piste',rwOk,_mP]].map(([n,o,m])=>`<span class="chip ${m?'':o?'ok':'bad'}">${n} ${m?'MANCA':o?'OK':'NO'}</span>`).join('');
+
+ const row=(l,val,sub='',st='',cls='')=>`<div class="row ${st===true?'ok':st===false?'bad':''} ${cls}"><div>${l}${sub?`<small>${sub}</small>`:''}</div><b>${val}${st===true?'<i>OK</i>':st===false?'<i>NO</i>':''}</b></div>`;
+ const usg=x=>`${fmt(x,1)}`;
+ const ce=x=>isFinite(x)?String(Math.ceil(x-1e-9)):'—';
+ const bewMiss=!(parseFloat($('bew').value)>0)||!(parseFloat($('bewm').value)>0),crewMiss=!(parseFloat($('ins').value)>0)||!(parseFloat($('pil').value)>0),datiMancanti=bewMiss||crewMiss||$('trip').value==='';
+ const goTo=!(parseFloat($('bew').value)>0)?'bew':!(parseFloat($('bewm').value)>0)?'bewm':!(parseFloat($('pil').value)>0)?'pil':!(parseFloat($('ins').value)>0)?'ins':'trip';
+ const bdg=(ok,miss,go)=>miss?`<button type="button" class="bdg m" data-go="${go||goTo}" title="Vai al dato da inserire">MANCA →</button>`:ok?'<span class="bdg o">OK</span>':'<span class="bdg n">NO</span>';
+ const stItems=[bdg(true,bewMiss,!(parseFloat($('bew').value)>0)?'bew':'bewm')+' dalla pesata',bdg(ramp>=req&&ramp<=24.5,$('trip').value==='','trip')+` min ${fmt(req,1)} · max 24,5 USG`,bdg(true,crewMiss,!(parseFloat($('pil').value)>0)?'pil':'ins'),bdg(b1+b2<=120,false)+' tot. max 120 lb',bdg(b2<=40&&b1+b2<=120,false)+' max 40 lb'];
+ const wx=L=>`PA ${L.pa} ft (QNH ${L.q}, ${L.t} °C), vento in ${L.hw>=0?'faccia':'coda'} ${Math.round(Math.abs(L.hw))} kt, traverso ${Math.round(L.xw)} kt`;
+ const pw=(p,f)=>`tab. ${Math.round(p)} ft (PA ${pw.pa} ft, ${pw.t} °C)`;
+ const work=(base,p,f)=>`tabella ${fmt(base,0)} ft${cons?` (riga ${p.pa||'S.L.'}, ${p.t} °C)`:''}${p.wn}${f?` + ${f}%`:''} = ${fmt(base*(p.gr/p.gBase),0)} ft`;
+ const dist=(p,f,kind)=>[
+  row(kind==='to'?'Take Off Run':'Landing run',`${p.grM} m`,work(p.gBase,p,f)),
+  row(kind==='to'?'T.O. Distance 50 ft':'LDG Distance 50 ft',`${p.totM} m`,`tabella ${fmt(p.dBase,0)} ft${p.wn}${f?` + ${f}%`:''} = ${fmt(p.tot,0)} ft`)].join('');
+ const av=(n,x,st)=>x==null?'':row(n,`${x} m`,'',st);
+ const cg=i=>`${fmt(P[i][2],2)} in`;
+ const envSt=i=>inEnv(P[i][1],P[i][2]);
+
+ const sel=k=>+($(k+'_rwy').value||0);
+ const both=(k,f)=>{const s=sel(k);return [0,1].map(i=>{const x=$(`${k}_${f}${i}`).value.trim();return `<span class="${i===s?'use':'off'}">${esc(x||'—')}</span>`}).join('<i class="sep">|</i>')};
+ const fc=(l,val,sub='',st='',cls='')=>`<div class="fc ${cls}"><div class="fl">${l}${sub?`<small>${sub}</small>`:''}</div><div class="fv ${st===true?'ok':st===false?'bad':''}">${val}${st===true?'<i>OK</i>':st===false?'<i>NO</i>':''}</div></div>`;
+ const blank='<div class="fc empty"></div>';
+ const legForm=(k,L,kind,cgi,pL,pT,mrg,chk)=>{
+  const isDep=kind==='dep',mm=metStato(k),gm=k==='alt'&&!$(k+'_taf').value.trim()?k+'_taf':(mm.includes('temperatura')?k+'_t':k+'_metar');
+  if(mm){const MB=`<button type="button" class="bdg m" data-go="${gm}" title="${esc(mm)}">MANCA →</button>`;pT=pT&&{grM:MB,totM:MB,gBase:pT.gBase,dBase:pT.dBase,wn:'',gr:pT.gr,pa:pT.pa,t:pT.t};pL={grM:MB,totM:MB,gBase:pL.gBase,dBase:pL.dBase,wn:'',gr:pL.gr,pa:pL.pa,t:pL.t};chk={};}
+  let h=fc(isDep?'Take Off C.G. (in.)':'Landing C.G. (in.)',fmt(P[cgi][2],2),`limiti ${fmt(fwd(P[cgi][1]))} – 36,50 a ${ce(P[cgi][1])} lb`,envSt(cgi))+fc('Runway',both(k,'rw'),`in uso ${esc(L.rw)}`);
+  h+=blank+(mm?fc('P.A. (ft)',`<button type="button" class="bdg m" data-go="${gm}">MANCA →</button>`,esc(mm)):fc('P.A. (ft)',`${L.pa}`,wx(L),true));
+  if(isDep){h+=fc('Take Off Run (m)',`${pT.grM}`,work(pT.gBase,pT,v('mTO')),chk.tora)+fc('TORA (m) →',both(k,'tora'),'',chk.tora);
+   h+=fc('T.O. Distance 50ft',`${pT.totM}`,`tabella ${fmt(pT.dBase,0)} ft${pT.wn}`,chk.toda)+fc('TODA (m) →',both(k,'toda'),'',chk.toda);}
+  h+=fc('Landing run (m)',`${pL.grM}`,work(pL.gBase,pL,mrg),chk.lda)+blank;
+  h+=fc('LDG Distance 50ft',`${pL.totM}`,`tabella ${fmt(pL.dBase,0)} ft${pL.wn}`,chk.lda)+fc('LDA (m) →',both(k,'lda'),'',chk.lda);
+  if(isDep){h+=fc('ASR (TOR+LR) m',mm?pT.grM:`${asr}`,'',chk.asda)+fc('ASDA (m) →',both(k,'asda'),'',chk.asda);
+   h+=fc('ASD (TOD+LD) m',mm?pT.grM:`${asd}`,'',chk.asda)+fc('ASDA (m) →',both(k,'asda'),'',chk.asda);}
+  return `<div class="fg">${h}</div>`};
+
+ $('sheets').innerHTML=`
+ <div class="sec copy"><h2>Fuel planning (USG) <em class="onform">✎ sul foglio</em><span>USG</span></h2>
+  ${row('Taxi','+ '+usg(taxi))}${row('Trip + Cont','+ '+usg(trip+contF),`trip ${usg(trip)} (${v('trip')} min a ${fmt(ff,1)} USG/h) + cont. ${usg(contF)}${$('nocont').checked?' (omessa: DC sotto 100 NM)':` (${v('cont')}%)`}`)}${row('Alternate','+ '+usg(alt),`${v('altm')} min`)}${row('Final Reserve','+ '+usg(res),`${v('res')} min`)}
+  ${row('Required Fuel','= '+usg(req),'minimo legale','','tot')}${row('Extra','+ '+usg(extra),'lo scegli tu',extra>=0)}${row('Ramp fuel','= '+usg(ramp),`${fmt(ramp*3.785,1)} litri`,'','tot')}${row('−Taxi / T/O Fuel',`− ${usg(taxi)} = ${usg(tof)}`)}
+  ${row('ENDURANCE',`${Math.floor(endu)},${String(Math.floor((endu%1)*60)).padStart(2,'0')} h`,'T/O fuel ÷ consumo (ore,minuti)')}${row('REFUEL (lts/USG)','/')}
+  <div class="aiuto">Aiuto (non sul foglio): carburante max a 1675 lb <b>${usg(Math.max(0,fuelMax))}</b> USG (1675 − ZFW ${ce(zfw)} lb ÷ 6) · extra possibile <b class="${extraMax>=0?'okt':'badt'}">${usg(extraMax)}</b> USG</div></div>
+ <div class="sec copy"><h2>Weight and balance (Lbs) <em class="onform">✎ sul foglio</em><span>lbs</span></h2>
+  ${row('BEW','+ '+fmt(v('bew'),2))}${row('CREW','+ '+fmt(crew,2),`${fmt(v('pil'),1)} + ${fmt(v('ins'),1)} kg`)}${row('PAX','+ /')}${row('NOSE BAGG.','+ /')}${row('CABIN+EXT. B.','+ '+(b1+b2?fmt(b1+b2,2):'/'),`${fmt(v('b1')+v('b2'),1)} kg`)}${row('DE ICE','+ /')}
+  ${row('ZFW','= '+fmt(zfw,2),'','','tot')}${row('T.O. FUEL','+ '+fmt(tof*lbg,2),`${usg(tof)} USG × 6 lb`)}${row('TOW','= '+fmt(toW,2),'max 1670 lb',toW<=1670,'tot')}</div>
+ <div class="sec copy wide"><h2>Departure <em class="onform">✎ sul foglio</em><span>${esc(D.icao)}</span></h2>${legForm('dep',D,'dep',0,pLD,pTO,v('mLD'),{tora:c.tora,toda:c.toda,lda:c.ldaD,asda:c.asda})}</div>
+ <div class="sec copy wide"><h2>Destination <em class="onform">✎ sul foglio</em><span>${esc(T.icao)}</span></h2>${legForm('dst',T,'dst',1,pT,null,v('mLDd'),{lda:c.ldaT})}</div>
+ <div class="sec copy wide"><h2>Alternate <em class="onform">✎ sul foglio</em><span>${esc(A.icao)}</span></h2>${legForm('alt',A,'alt',2,pA,null,v('mLDa'),{lda:c.ldaA})}</div>
+ <div class="sec wide copyt"><h2>POH, Sample Loading Problem <em class="onform">✎ sul foglio</em><span>fig. 6-6</span></h2><div class="scroll"><table>
+  <thead><tr><th>Voce</th><th>Weight (lb)</th><th>Moment (lb·in)</th><th>Verifica</th></tr></thead><tbody>
+  ${items.map((x,i)=>`<tr><td>${i+1}. ${x[0]}</td><td class="p">${x[1]?fmt(x[1],2):'/'}</td><td class="p">${x[1]?fmt(x[2]*1000,1):'/'}</td><td class="st">${stItems[i]}</td></tr>`).join('')}
+  <tr><td>6. Ramp weight and moment</td><td class="p">${fmt(rampW,2)}</td><td class="p">${fmt(rampM*1000,1)}</td><td class="st">${bdg(rampW<=1675,datiMancanti)} max 1675</td></tr>
+  <tr><td>7. Fuel allowance (taxi e run-up, ${usg(taxi)} USG)</td><td class="p">−${fmt(tW,2)}</td><td class="p">−${fmt(tM*1000,1)}</td><td class="st"></td></tr>
+  <tr><td>8. Takeoff weight and moment</td><td class="p">${fmt(toW,2)}</td><td class="p">${fmt(toM*1000,1)}</td><td class="st">${bdg(inEnv(P[0][1],P[0][2]),datiMancanti)} CG ${fmt(P[0][2])} in, max 1670</td></tr>
+  <tr><td>Landing weight (− ${usg(trip)} USG)</td><td class="p">${fmt(ldW,2)}</td><td class="p">${fmt(ldM*1000,1)}</td><td class="st">${bdg(inEnv(P[1][1],P[1][2]),datiMancanti)} CG ${fmt(P[1][2])} in</td></tr>
+  <tr><td>Alternate landing weight (− ${usg(alt)} USG)</td><td class="p">${fmt(alW,2)}</td><td class="p">${fmt(alM*1000,1)}</td><td class="st">${bdg(inEnv(P[2][1],P[2][2]),datiMancanti)} CG ${fmt(P[2][2])} in</td></tr>
+  </tbody></table></div></div>
+ <div class="sec wide copyt"><h2>Centraggio: ZFW, TOW, LDW, ALT <em class="onform">✎ sul foglio</em><span>CG = Ttl Mnt ÷ Ttl Wght</span></h2><div class="scroll"><table>
+  <thead><tr><th></th><th>Wght (lb)</th><th>Mnt (lb·in)</th><th>CG (in)</th><th>Verifica</th></tr></thead><tbody>
+  ${[['ZFW',zfw,zfwM],['TOW',toW,toM],['LDW',ldW,ldM],['ALT',alW,alM]].map(([n,W,M])=>{const g=M*1000/W;return `<tr><td>${n}</td><td class="p">${fmt(W,2)}</td><td class="p">${fmt(M*1000,1)}</td><td class="p">${fmt(g,2)}</td><td class="st">${bdg(inEnv(W,g),datiMancanti)}</td></tr>`}).join('')}
+  </tbody></table></div><div class="aiuto">Sul foglio i punti vanno segnati su due grafici: <b>CG Moment Envelope</b> (peso e momento/1000) per TO e LD, e <b>CG Limits</b> (peso e CG in pollici) per ZF, TO, LD e ALT. Sono i due grafici qui sopra. I momenti qui sono calcolati con i bracci; se li leggi dal Loading Graph del POH possono differire di qualche centinaio.</div></div>`;
+
+ LEGS.forEach(([k])=>{const L=leg(k);$(k+'_info').textContent=`PA ${L.pa} ft, vento in ${L.hw>=0?'faccia':'coda'} ${Math.round(Math.abs(L.hw))} kt sulla ${L.rw}`;
+  const ic=encodeURIComponent(L.icao);
+  $(k+'_links').innerHTML=`<a href="https://aviationweather.gov/data/metar/?id=${ic}&hours=0&taf=on" target="_blank" rel="noopener">METAR e TAF ${esc(L.icao)}</a><a href="https://notams.aim.faa.gov/notamSearch/" target="_blank" rel="noopener">NOTAM (cerca ${esc(L.icao)})</a><a href="https://en.sat24.com/en" target="_blank" rel="noopener">Satellite</a><a href="https://www.meteoam.it/" target="_blank" rel="noopener">meteoam (SWLL, AIRMET, SIGMET)</a>`});
+ $('alt_metar').placeholder='Alternato: incolla il TAF e inserisci a mano le condizioni previste'
+ window._pts=P;draw();
+}
+
+const s=$('env');
+function draw(){
+ const P=window._pts;if(!P)return;
+ const W=s.clientWidth,H=s.clientHeight,m={l:54,r:18,t:18,b:42};
+ const x0=30,x1=37,y0=1000,y1=1720;
+ const X=c=>m.l+(c-x0)/(x1-x0)*(W-m.l-m.r),Y=w=>H-m.b-(w-y0)/(y1-y0)*(H-m.t-m.b);
+ let g='';
+ for(let c=30;c<=37;c++)if(W>=520||c%2===0)g+=`<line x1="${X(c)}" x2="${X(c)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${X(c)}" y="${H-m.b+18}" text-anchor="middle">${c}</text>`;
+ for(let w=1000;w<=1700;w+=100)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(w)+4}" text-anchor="end">${w}</text>`;
+ g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">CG, pollici dal datum</text>`;
+ const env=[[31,1000],[31,1350],[32.65,1670],[36.5,1670],[36.5,1000]];
+ g+=`<polygon points="${env.map(([c,w])=>X(c)+','+Y(w)).join(' ')}" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
+ g+=`<text x="${X(36.4)}" y="${Y(1670)-6}" text-anchor="end">max 1670 lb</text>`;
+ const Q=ptsAll();
+ Q.forEach(p=>{if(!isFinite(p.cg))return;const cx=X(Math.max(x0,Math.min(x1,p.cg))),cy=Y(Math.min(y1,p.w));g+=`<line x1="${m.l}" x2="${cx}" y1="${cy}" y2="${cy}" stroke="${p.col}" stroke-width="1.6" opacity=".85"/><line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-m.b}" stroke="${p.col}" stroke-width="1.6" opacity=".85"/>`});
+ Q.forEach((p,i)=>{const cx=X(Math.max(x0,Math.min(x1,p.cg))),cy=Y(Math.min(y1,p.w));
+  g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--paper)" stroke="${p.ok?p.col:'var(--bad)'}" stroke-width="2.5"/><line x1="${cx-6}" x2="${cx+6}" y1="${cy}" y2="${cy}" stroke="${p.col}"/><line x1="${cx}" x2="${cx}" y1="${cy-6}" y2="${cy+6}" stroke="${p.col}"/>`;
+  g+=`<text x="${i===0?cx-10:cx+12}" y="${cy+[10,-8,6,22][i]}" text-anchor="${i===0?'end':'start'}" style="fill:${p.col};font-weight:600">${p.n} ${fmt(p.cg)}</text>`});
+ s.innerHTML=g;draw2();
+}
+const COL={ZF:'#2a4bd7',TO:'#12893f',LD:'#e08a00',ALT:'#d0312d'};
+function ptsAll(){const P=window._pts,Z=window._zf||['ZF',NaN,NaN];
+ const raw=[['ZF',Z[1],Z[2]],['TO',P[0][1],P[0][2]],['LD',P[1][1],P[1][2]],['ALT',P[2][1],P[2][2]]];
+ return raw.map(([n,w,cg])=>({n,w,cg,m:w*cg/1000,col:COL[n],ok:w<=1670.001&&cg>=fwd(w)-1e-6&&cg<=36.5}))}
+const s2=$('env2');
+function draw2(){
+ if(!window._pts)return;const W=s2.clientWidth,H=s2.clientHeight,m={l:54,r:18,t:18,b:42};
+ const x0=30,x1=65,y0=1000,y1=1720;
+ const X=c=>m.l+(c-x0)/(x1-x0)*(W-m.l-m.r),Y=w=>H-m.b-(w-y0)/(y1-y0)*(H-m.t-m.b);
+ let g='';
+ for(let c=30;c<=65;c+=5)g+=`<line x1="${X(c)}" x2="${X(c)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--line)"/><text x="${X(c)}" y="${H-m.b+18}" text-anchor="middle">${c}</text>`;
+ for(let w=1000;w<=1700;w+=100)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(w)+4}" text-anchor="end">${w}</text>`;
+ g+=`<text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle">Momento /1000 (lb·in)</text>`;
+ const env=[];for(let w=1000;w<=1670;w+=10)env.push([fwd(w)*w/1000,w]);env.push([36.5*1670/1000,1670],[36.5],[36.5*1000/1000,1000]);
+ const pts=env.filter(p=>p.length===2);
+ g+=`<polygon points="${pts.map(([c,w])=>X(c)+','+Y(w)).join(' ')}" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
+ const Q=ptsAll();
+ Q.forEach(p=>{if(!isFinite(p.m))return;const cx=X(Math.max(x0,Math.min(x1,p.m))),cy=Y(Math.min(y1,p.w));g+=`<line x1="${m.l}" x2="${cx}" y1="${cy}" y2="${cy}" stroke="${p.col}" stroke-width="1.6" opacity=".85"/><line x1="${cx}" x2="${cx}" y1="${cy}" y2="${H-m.b}" stroke="${p.col}" stroke-width="1.6" opacity=".85"/>`});
+ Q.forEach((p,i)=>{if(!isFinite(p.m))return;const cx=X(Math.max(x0,Math.min(x1,p.m))),cy=Y(Math.min(y1,p.w));
+  g+=`<circle cx="${cx}" cy="${cy}" r="6" fill="var(--paper)" stroke="${p.ok?p.col:'var(--bad)'}" stroke-width="2.5"/><line x1="${cx-6}" x2="${cx+6}" y1="${cy}" y2="${cy}" stroke="${p.col}"/><line x1="${cx}" x2="${cx}" y1="${cy-6}" y2="${cy+6}" stroke="${p.col}"/>`;
+  g+=`<text x="${i===0?cx-10:cx+12}" y="${cy+[10,-8,6,22][i]}" text-anchor="${i===0?'end':'start'}" style="fill:${p.col};font-weight:600">${p.n} ${fmt(p.m,1)}</text>`});
+ s2.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);ro.observe(s2);
+
+const ids=()=>[...document.querySelectorAll('input,select,textarea')].map(e=>e.id).filter(Boolean);
+function save(){try{const o={};ids().forEach(i=>o[i]=$(i).type==='checkbox'?$(i).checked:$(i).value);localStorage.setItem('c152prep',JSON.stringify(o))}catch(e){}}
+LEGS.forEach(([k])=>fillAirport(k));
+try{const o=JSON.parse(localStorage.getItem('c152prep')||'null');if(o)ids().forEach(i=>{if(i in o&&i!=='date'){if($(i).type==='checkbox')$(i).checked=o[i];else $(i).value=o[i]}});LEGS.forEach(([k])=>{fillRwy(k);if(o&&o[k+'_rwy'])$(k+'_rwy').value=o[k+'_rwy']})}catch(e){}
+const d=new Date();$('date').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* Aereo: peso a vuoto e momento salvati per marca */
+const ACDEF={'I-SVFC':{bew:'1216.95',bewm:'37226.5'},'I-SVFL':{bew:'1216.95',bewm:'37226.5'}};
+let acStore={};try{acStore=JSON.parse(localStorage.getItem('c152ac')||'{}')}catch(e){}
+if(acStore['I-SVFL']&&!acStore['I-SVFL'].bew)delete acStore['I-SVFL'];
+function loadAc(){const r=$('reg').value,a=acStore[r]||ACDEF[r]||{bew:'',bewm:''};$('bew').value=a.bew;$('bewm').value=a.bewm;$('acsum').textContent=`Dati aereo ${r} (ultima pesata)`;if(!a.bew)$('acdet').open=true}
+function saveAc(){acStore[$('reg').value]={bew:$('bew').value,bewm:$('bewm').value};try{localStorage.setItem('c152ac',JSON.stringify(acStore))}catch(e){}}
+try{const o=JSON.parse(localStorage.getItem('c152prep')||'null');$('reg').value=(o&&o.reg)||'I-SVFL'}catch(e){$('reg').value='I-SVFL'}
+loadAc();
+
+/* Liste: prima del volo (SOP 01) e walk around I-SVFL */
+const LISTS=[
+ {k:'pfd',t:'Pre flight do list',src:'Come sul foglio Flight Preparation',g:[
+  ['Colonna sinistra',[['Airplane Airworthiness (ATL)',''],['Departure Weather',''],['Enroute Weather',''],['Destination Weather',''],['Alternate Weather',''],['Departure NOTAMS',''],['Enroute NOTAMS',''],['Destination NOTAMS',''],['Alternate NOTAMS',''],['Flight Planning',''],['Fuel Planning',''],['Weight & Balance','']]],
+  ['Colonna destra',[['Needs at destination (Handling, PPR, Fuel, etc)',''],['ATC Flight Plan',''],['Arrival/Custom duties',''],['Take off DATA',''],['Pre Flight Briefing',''],['Flight school declaration',''],['Pilot\'s equipment (chart, plotter, etc)',''],['Weekly, Daily, Pre-flight Inspection',''],['Fuel Card','']]]]},
+ {k:'pre',t:'Prima del volo',src:'SOP 01, cap. 1 e 4.1',g:[
+  ['Documenti tuoi',[['Documento d\'identità','originale'],['Certificato medico','originale'],['Cellulare con numeri utili (scuola, HT, CFI)',''],['Contanti o carta di credito','per diversione']]],
+  ['Missione',[['Statino della missione chiesto all\'istruttore',''],['Mission profile disegnato, item "core" evidenziati',''],['Flight log compilato (retro: carburante, prestazioni, W&B)',''],['Fuel planning e weight & balance in questa pagina','']]],
+  ['Meteo e NOTAM',[['Satellite',''],['Carta bassi strati SWLL','meteoam'],['AIRMET e SIGMET','meteoam'],['Venti e temperature in quota','solo navigazioni'],['METAR partenza e destinazione, TAF alternato',''],['NOTAM aeroporti e FIR LIRR','fonte ufficiale, non Desk Aeronautico'],['Carburante extra ricalcolato col meteo','']]],
+  ['Carte',[['Carta 1:500.000',''],['Carte aeroportuali Perugia, Foligno, Rieti, Siena, Viterbo, Roma, Ancona, Arezzo','Jeppesen VFR / AIP'],['Validità carte verificata su JeppView / ForeFlight','']]],
+  ['Da portare',[['In accademia almeno 1 ora prima',''],['Fratino giallo',''],['Occhiali di riserva',''],['Cosciale con foglio bianco',''],['Carta VFR zona Roma',''],['Penne senza tappo','']]],
+  ['All\'aereo',[['Documenti di bordo: navigabilità, immatricolazione, licenza radio, assicurazione, ultima pesata',''],['AFM e QRH a bordo',''],['ATL: nessun problema aperto dal volo precedente, ore aereo, prossima ispezione a ore (50 h) e a calendario',''],['Firma ATL e foglio azzurro nella vaschetta in aula briefing',''],['Intorno all\'aereo: ostacoli, tacchi, perdite di olio o carburante','']]]]},
+ {k:'wa',t:'Walk around I-SVFL',src:'Checklist C152 I-SVFL Rev. 1',g:[
+  ['1 Cabina',[['Manuale e documenti','a bordo'],['ATL','manutenzione'],['Mass & balance','nei limiti'],['Freno di parcheggio','ON'],['Primer','chiuso e bloccato'],['Estintore','CK'],['Bagagli','fissati'],['Kit pronto soccorso','CK'],['Tacchi','tolti, a bordo'],['Protezioni stallo, statica, pitot','tolte, a bordo'],['Master','OFF'],['Interruttori','OFF'],['Magneti','OFF, chiave tolta'],['Comandi','liberi a fondo corsa'],['Manetta','minimo, frizione'],['Master','ON'],['Amperometro','nei limiti'],['Indicatori carburante','CK'],['Rubinetto carburante','ON'],['Flap','LND'],['Reostato luci','OFF'],['Strobe, nav, atterraggio','CK e OFF'],['Avvisatore di stallo','CK'],['Pitot heat','CK e OFF'],['Master','OFF']]],
+  ['2 Coda',[['Blocco timone','tolto'],['Ancoraggio coda','staccato'],['Superfici mobili','libere e fissate']]],
+  ['3 Ala destra, bordo d\'uscita',[['Alettone','libero e fissato']]],
+  ['4 Ala destra',[['Ancoraggio ala','staccato'],['Pneumatico','gonfio'],['Spurgo carburante','CK'],['Quantità carburante','a vista'],['Tappo serbatoio','chiuso']]],
+  ['5 Muso',[['Livello olio','CK'],['Drain','CK 4 s'],['Elica e ogiva','CK'],['Filtro aria carburatore','CK'],['Faro atterraggio','CK'],['Ammortizzatore e ruota anteriore','CK'],['Ancoraggio anteriore','staccato'],['Presa statica','CK']]],
+  ['6 Ala sinistra',[['Pneumatico','CK'],['Spurgo carburante','CK'],['Quantità carburante','a vista'],['Tappo serbatoio','chiuso']]],
+  ['7 Ala sinistra, bordo d\'attacco',[['Tubo di Pitot','copertura tolta, libero'],['Presa avvisatore di stallo','CK'],['Sfiato serbatoio','CK'],['Ancoraggio ala','staccato']]],
+  ['8 Ala sinistra, bordo d\'uscita',[['Alettone','libero e fissato']]],
+  ['Alla fine',[['Dopo il rifornimento: livello con fuel stick, tappi chiusi, stick in cabina',''],['Copri-pitot riposto in cabina',''],['Tappo olio motore chiuso','']]]]},
+ {k:'post',t:'Dopo il volo',src:'Lezione pre volo 12/12',g:[
+  ['Dopo il volo',[['Spegnimento con checklist',''],['Tacchi messi',''],['Copri-pitot montato',''],['Giro esterno rapido','perdite olio'],['ATL compilato e foglio rosa nella vaschetta',''],['Debriefing, statino, logbook','']]]]}];
+let chk={};try{chk=JSON.parse(localStorage.getItem('c152chk')||'{}')}catch(e){}
+function drawLists(){
+ $('lists').innerHTML=LISTS.map(L=>{let n=0,tot=0;const body=L.g.map(([h,its],gi)=>`<h3>${esc(h)}</h3>`+its.map(([a,b],ii)=>{const key=`${L.k}.${gi}.${ii}`;tot++;if(chk[key])n++;return`<label class="it"><input type="checkbox" data-k="${key}" ${chk[key]?'checked':''}><span>${esc(a)}</span><em>${esc(b)}</em></label>`}).join('')).join('');
+  return`<div class="sec cl"><h2>${esc(L.t)} <span id="cnt_${L.k}">${n}/${tot}</span></h2>${body}<div class="foot"><span>${esc(L.src)}</span><button type="button" data-reset="${L.k}">Azzera</button></div></div>`}).join('');
+}
+drawLists();
+$('lists').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.stopPropagation();if(e.target.checked)chk[k]=1;else delete chk[k];try{localStorage.setItem('c152chk',JSON.stringify(chk))}catch(x){}
+ const L=k.split('.')[0],all=[...$('lists').querySelectorAll(`input[data-k^="${L}."]`)];$('cnt_'+L).textContent=`${all.filter(i=>i.checked).length}/${all.length}`});
+$('lists').addEventListener('click',e=>{const r=e.target.dataset&&e.target.dataset.reset;if(!r)return;Object.keys(chk).forEach(k=>{if(k.startsWith(r+'.'))delete chk[k]});try{localStorage.setItem('c152chk',JSON.stringify(chk))}catch(x){}drawLists()});
+
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;e.preventDefault();
+ const el=$(b.dataset.go);if(!el)return;const det=el.closest('details');if(det)det.open=true;
+ el.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>{try{el.focus({preventScroll:true})}catch(x){}},350);
+ el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2200)});
+
+$('reset').addEventListener('click',()=>{
+ if(!confirm('Svuoto i dati di questo volo (istruttore, bagagli, tempo, extra, meteo, NOTAM e spunte delle liste)? Restano pilota, aereo e pesata.'))return;
+ ['ins','b1','b2','xtra','trip','er_wx','er_notam'].forEach(i=>$(i).value='');
+ LEGS.forEach(([k])=>['metar','taf','notam','t','q','wd','ws'].forEach(f=>$(k+'_'+f).value=''));
+ $('nocont').checked=true;chk={};try{localStorage.setItem('c152chk','{}')}catch(e){}
+ const d2=new Date();$('date').value=`${d2.getFullYear()}-${String(d2.getMonth()+1).padStart(2,'0')}-${String(d2.getDate()).padStart(2,'0')}`;
+ drawLists();compute();save();window.scrollTo(0,0)});
+
+document.addEventListener('input',e=>{const id=e.target.id||'',k=id.split('_')[0];
+ if(id==='reg')loadAc();
+ else if(id==='bew'||id==='bewm')saveAc();
+ if(/_icao$/.test(id))fillAirport(k);
+ else if(/_metar$/.test(id))parseMetar(k);
+ else if(/_(elev|rw\d|tora\d|toda\d|asda\d|lda\d)$/.test(id)){if(/_rw\d$/.test(id))fillRwy(k,true);saveAirport(k)}
+ compute();save()});
+document.addEventListener('change',()=>{compute();save()});
+compute();
+}
+</script>
+
+</body></html>
